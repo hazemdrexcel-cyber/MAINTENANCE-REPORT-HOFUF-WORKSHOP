@@ -1431,8 +1431,8 @@ function cAt(d){ var cur=null; CDAYS.forEach(function(x){ if(x<=d) cur=x; }); re
 function cv(x){ if(x==null||x==="") return ""; if(typeof x==="number") return x.toLocaleString("en-US",{maximumFractionDigits:2}); if(/^\d{4}-\d{2}-\d{2}$/.test(x)) return fd(x); return x; }
 function cTd(x,cls){ var num=typeof x==="number"||/^[\d.,+\-\s]+$/.test(String(x||"")); return '<td class="'+(cls||"")+(num?' r num':'')+'"'+(num?'':' dir="auto"')+'>'+(num&&x!=="-"?'<bdi dir="ltr">'+esc(cv(x))+'</bdi>':esc(cv(x)))+'</td>'; }
 function cashView(){
-  var d=cAt(state.day); if(!d) return '<section class="card"><h2>'+L("الكاش إن والكاش أوت","Cash in & cash out")+'</h2><p class="empty">'+L("لا يوجد تقرير كاش حتى هذا التاريخ.","No cash report up to this date.")+'</p></section>';
-  var C=CASH[d], lag=d!==state.day?' <span class="pill p-warn">'+L("آخر تقرير متاح: ","Latest report: ")+fd(d,true)+'</span>':'';
+  var d=cAt(state.kDay||state.day); if(!d) return '<section class="card"><h2>'+L("الكاش إن والكاش أوت","Cash in & cash out")+'</h2><p class="empty">'+L("لا يوجد تقرير كاش حتى هذا التاريخ.","No cash report up to this date.")+'</p></section>';
+  var C=CASH[d], lag=d!==(state.kDay||state.day)?' <span class="pill p-warn">'+L("آخر تقرير متاح: ","Latest report: ")+fd(d,true)+'</span>':'';
   var H=[L("التاريخ","Date"),L("نوع الحركة","Transaction type"),L("البيان / تفاصيل العملية","Description"),L("الكاش إن","Cash in"),L("المشتريات النقدية","Cash purchases"),L("المشتريات الآجلة","Credit purchases"),L("أخرى","Other"),L("الإجمالي","Total"),L("ملاحظات","Notes"),L("الرصيد","Balance")];
   return '<section class="card" id="c-tbl"><h2>'+L("الكاش إن والكاش أوت","Cash in & cash out")+'</h2><p class="note">'+L("الشهر: ","Month: ")+esc(C.month||"")+' · '+L("ملف يوم ","File of ")+fd(d)+lag+'</p><div class="tw stk"><table class="ctbl"><thead><tr><th rowspan="2">'+H[0]+'</th><th rowspan="2">'+H[1]+'</th><th rowspan="2">'+H[2]+'</th><th rowspan="2" class="r">'+H[3]+'</th><th colspan="4" class="c">'+L("الكاش أوت","Cash out")+'</th><th rowspan="2">'+H[8]+'</th><th rowspan="2" class="r">'+H[9]+'</th></tr><tr><th class="r">'+H[4]+'</th><th class="r">'+H[5]+'</th><th class="r">'+H[6]+'</th><th class="r">'+H[7]+'</th></tr></thead><tbody>'+
     C.rows.map(function(r){ return '<tr><td style="white-space:nowrap">'+fd(r[0])+'</td>'+cTd(r[1])+cTd(r[2])+cTd(r[3],"cin")+cTd(r[4])+cTd(r[5])+cTd(r[6])+cTd(r[7])+cTd(r[8])+cTd(r[9],"cbal")+'</tr>'; }).join("")+'</tbody></table></div></section>';
@@ -1518,7 +1518,8 @@ function fKey(){ return state.ftab==="tcash"?["tcDay",TCDAYS]:state.ftab==="ops"
 function fillDays(){
   var fk=fKey(); if(state.sec==="fleet"&&!state[fk[0]]) state[fk[0]]=fk[1][fk[1].length-1];
   var isG=state.sec==="eq"&&state.tab==="gps"; if(isG&&!state.gDay) state.gDay=GDAYS[GDAYS.length-1];
-  var list=state.sec==="fleet"?fk[1]:isG?GDAYS:DAYS, cur=state.sec==="fleet"?state[fk[0]]:isG?state.gDay:state.day, sel=document.getElementById("day");
+  var isK=state.sec==="eq"&&state.tab==="cash"; if(isK&&!state.kDay) state.kDay=CDAYS[CDAYS.length-1];
+  var list=state.sec==="fleet"?fk[1]:isG?GDAYS:isK?CDAYS:DAYS, cur=state.sec==="fleet"?state[fk[0]]:isG?state.gDay:isK?state.kDay:state.day, sel=document.getElementById("day");
   sel.innerHTML=list.slice().reverse().map(function(d){return '<option value="'+d+'">'+fd(d)+'</option>';}).join("");
   sel.value=cur;
 }
@@ -1545,7 +1546,7 @@ function render(){
   }
   tabs.hidden=false; document.querySelector(".daybox").style.visibility="";
   var D=DATA[state.day], p=prevDay(state.day);
-  document.getElementById("cmp").textContent = state.tab==="gps"?(gAt(state.gDay).p?t("المقارنة مع ")+fd(gAt(state.gDay).p,true):""):(p ? t("المقارنة مع ")+fd(p,true) : "");
+  document.getElementById("cmp").textContent = state.sec==="eq"&&state.tab==="cash"?"":state.tab==="gps"?(gAt(state.gDay).p?t("المقارنة مع ")+fd(gAt(state.gDay).p,true):""):(p ? t("المقارنة مع ")+fd(p,true) : "");
   var xa=xAt(state.day), cnt={breakdowns:D.breakdowns.length,done:D.done.length,sites:D.sites.length,plan:D.plan.length,ext:xa.d?xUniq(EXT[xa.d].items).length:null, pend:pAt(state.day).d?PEND[pAt(state.day).d].items.length:null, gps:GDAYS.length?gStats(GDAYS[GDAYS.length-1]).all:null, viol:vAt(state.day).d?VIOL[vAt(state.day).d].items.length:null};
   tabs.innerHTML = TABS.map(function(tt){ return '<a href="#'+tt[0]+'"'+(tt[0]===state.tab?' aria-current="page"':'')+'>'+tt[1]+(cnt[tt[0]]!=null?'<span class="cnt num">'+cnt[tt[0]]+'</span>':'')+'</a>'; }).join("");
   if(state.tab==="summary"){ main.innerHTML=renderSummary();
@@ -1575,7 +1576,7 @@ function go(h){
   try{ history.replaceState(null,"","#"+h); }catch(e){}
 }
 document.getElementById("day").addEventListener("change",function(ev){
-  if(state.sec==="fleet") state[fKey()[0]]=ev.target.value; else if(state.tab==="gps") state.gDay=ev.target.value; else { state.day=ev.target.value; state.f="all"; state.doneDay=null; }
+  if(state.sec==="fleet") state[fKey()[0]]=ev.target.value; else if(state.tab==="gps") state.gDay=ev.target.value; else if(state.tab==="cash") state.kDay=ev.target.value; else { state.day=ev.target.value; state.f="all"; state.doneDay=null; }
   render();
 });
 document.addEventListener("click",function(ev){
