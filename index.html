@@ -339,7 +339,7 @@ var DAYS = Object.keys(DATA).sort();
 var MONTHS = [t("يناير"),t("فبراير"),t("مارس"),t("أبريل"),t("مايو"),t("يونيو"),t("يوليو"),t("أغسطس"),t("سبتمبر"),t("أكتوبر"),t("نوفمبر"),t("ديسمبر")];
 var ST = {insp:t("قيد الفحص"), prog:t("جاري العمل"), wait:t("بانتظار قطع غيار")};
 var ST_ORDER = ["wait","prog","insp"];
-var TABS = [["summary",t("الملخص التنفيذي")],["breakdowns",t("أعطال الورشة")],["done",t("الأعمال المنجزة")],["sites",t("أعطال المواقع")],["plan",t("الخطة الأسبوعية")],["move",t("الحركة والتشغيل")],["pend",L("نهاية عمل المعدات بالمشاريع","Project end dates")],["ext",L("الصيانة الخارجية","External maintenance")],["gps","GPS"],["viol",L("المخالفات","Violations")],["cash",L("الكاش","Cash")],["sold",L("السيارات المباعة","Sold vehicles")]];
+var TABS = [["summary",t("الملخص التنفيذي")],["breakdowns",t("أعطال الورشة")],["done",t("الأعمال المنجزة")],["sites",t("أعطال المواقع")],["plan",t("الخطة الأسبوعية")],["move",t("الحركة والتشغيل")],["pend",L("نهاية عمل المعدات بالمشاريع","Project end dates")],["ext",L("الصيانة الخارجية","External maintenance")],["gps","GPS"],["viol",L("المخالفات","Violations")],["cash",L("الكاش","Cash")]];
 var state = {sec:"eq", day: DAYS[DAYS.length-1], fDay:null, tab:"summary", q:"", f:"all", doneDay:null};
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -446,8 +446,8 @@ function renderSummary(){
     kpi(t("أعطال بالمواقع"),m.sites,(D.sitesFromDate?'<span class="dl">'+L("من ملف الصيانة الخارجية ليوم ","From the external maintenance file of ")+fd(D.sitesFromDate,true)+L("، ملف اليوم لم يصل بعد"," (today's file not received yet)")+'</span>':D.sitesFrom==="ext"&&!(p&&DATA[p].sitesFrom)?'<span class="dl">'+L("من ملف الصيانة الخارجية (مصدر جديد)","From the external maintenance file (new source)")+'</span>':delta(m.sites,pm.sites,false,p)),"--warn","sites")+
     (function(){ var va=vAt(d), vs=vStats(va.d), vp=vStats(va.p);
       return va.d?kpi(L("المخالفات","Violations"),vs.n,(va.d!==d?'<span class="dl">'+L("من ملف الحركة ليوم ","From the movement file of ")+fd(va.d,true)+'</span>':va.p?delta(vs.n,vp.n,false,va.p):'<span class="dl">&nbsp;</span>'),"--wait","v-all"):''; })()+
-    (function(){ var ga=gAt(d); if(!ga.d) return ''; var gs=gStats(ga.d), gp=ga.p?gStats(ga.p):null, nw=gs.all-gs.work, pnw=gp?gp.all-gp.work:null;
-      return kpi(L("معدات لا يعمل بها GPS","Equipment with GPS not working"),nw,(ga.d!==d?'<span class="dl">'+L("من تقرير GPS ليوم ","From the GPS report of ")+fd(ga.d,true)+'</span>':ga.p?delta(nw,pnw,false,ga.p):'<span class="dl">&nbsp;</span>'),"--insp","g-notwork"); })()+'</div>';
+    (function(){ var ga=gAt(d); if(!ga.d) return ''; var gs=gStats(ga.d), gp=ga.p?gStats(ga.p):null, nw=gs.nogps, pnw=gp?gp.nogps:null;
+      return kpi(L("معدات لا يعمل بها GPS","Equipment with GPS not working"),nw,(ga.d!==d?'<span class="dl">'+L("من تقرير GPS ليوم ","From the GPS report of ")+fd(ga.d,true)+'</span>':ga.p?delta(nw,pnw,false,ga.p):'<span class="dl">&nbsp;</span>'),"--insp","g-nogps"); })()+'</div>';
   var c=changes(d);
   h+=t('<section class="card change" id="change"><h2>ما الذي تغيّر؟</h2>');
   if(!c) h+=t('<p class="note" style="margin:0">هذا أول يوم في السجل، ولا يوجد يوم سابق للمقارنة.</p>');
@@ -1765,7 +1765,7 @@ window.addEventListener("hashchange",function(){ var h=(location.hash||"").repla
 function relang(){
   MONTHS = [t("يناير"),t("فبراير"),t("مارس"),t("أبريل"),t("مايو"),t("يونيو"),t("يوليو"),t("أغسطس"),t("سبتمبر"),t("أكتوبر"),t("نوفمبر"),t("ديسمبر")];
   ST = {insp:t("قيد الفحص"), prog:t("جاري العمل"), wait:t("بانتظار قطع غيار")};
-  TABS = [["summary",t("الملخص التنفيذي")],["breakdowns",t("أعطال الورشة")],["done",t("الأعمال المنجزة")],["sites",t("أعطال المواقع")],["plan",t("الخطة الأسبوعية")],["move",t("الحركة والتشغيل")],["pend",L("نهاية عمل المعدات بالمشاريع","Project end dates")],["ext",L("الصيانة الخارجية","External maintenance")],["gps","GPS"],["viol",L("المخالفات","Violations")],["cash",L("الكاش","Cash")],["sold",L("السيارات المباعة","Sold vehicles")]];
+  TABS = [["summary",t("الملخص التنفيذي")],["breakdowns",t("أعطال الورشة")],["done",t("الأعمال المنجزة")],["sites",t("أعطال المواقع")],["plan",t("الخطة الأسبوعية")],["move",t("الحركة والتشغيل")],["pend",L("نهاية عمل المعدات بالمشاريع","Project end dates")],["ext",L("الصيانة الخارجية","External maintenance")],["gps","GPS"],["viol",L("المخالفات","Violations")],["cash",L("الكاش","Cash")]];
   HRF=[["vproc",L("إجازات تحت الإجراء","Leave under process"),0],["settle",t("موظفون للتصفية"),0],["reentryReq",L("تأشيرات خروج وعودة / نهائي مطلوب إصدارها","Exit-reentry / final visas to issue"),-1],["leave",t("موظفون في إجازة"),0],["lic",t("رخص مطلوب تجديدها"),-1],["iqama",t("إقامات مطلوب تجديدها"),-1],["acc",t("حوادث وإصابات عمل"),-1],["recruit",L("الاستقدام","Recruitment"),0]];
   HEADS={eq:[t("تقرير المعدات اليومي"),t("ورشة الهفوف، قسم الحركة والمعدات"),L("ماهر الحربى","Maher Al-Harbi")],fleet:[t("تقرير تشغيل النقليات"),t("نسبة تشغيل السيارات حسب المشروع"),t("محمد عثمان")]};
   DETAIL.breakdowns.title=t("أعطال الورشة"); DETAIL.done.title=t("الأعمال المنجزة"); DETAIL.sites.title=t("أعطال المواقع"); DETAIL.plan.title=t("الخطة الأسبوعية");
